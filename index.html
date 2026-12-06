@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123d78" />
+    <meta name="description" content="Вход и регистрация в NBU Finance LMS" />
+    <title>NBU Finance LMS — Вход</title>
+    <style>
+      :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #142b4a; background: #f3f6fa; font-synthesis: none; }
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; margin: 0; }
+      .topbar { height: 76px; display: flex; align-items: center; padding: 0 max(24px, calc((100vw - 1160px) / 2)); background: #fff; border-bottom: 1px solid #e8edf3; }
+      .brand { display: flex; align-items: center; gap: 12px; color: #123d78; font-weight: 700; letter-spacing: .02em; }
+      .brand-logo { display: block; width: 34px; height: 48px; object-fit: contain; }
+      .brand-name { font-size: 17px; }
+      main { min-height: calc(100vh - 76px); display: grid; place-items: center; padding: 48px 20px; }
+      .auth-card { width: min(100%, 460px); padding: 38px; background: #fff; border: 1px solid #e7ecf2; border-radius: 16px; box-shadow: 0 14px 44px rgba(24, 48, 79, .08); }
+      .eyebrow { margin: 0 0 10px; color: #3b6ea8; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; color: #142b4a; font-size: 28px; letter-spacing: -.03em; }
+      .intro { margin: 10px 0 26px; color: #68788d; font-size: 14px; line-height: 1.55; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; border-radius: 10px; background: #f1f4f8; }
+      .tab { min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+      .tab[aria-selected="true"] { color: #123d78; background: #fff; box-shadow: 0 1px 4px #173a611a; }
+      .field { display: block; margin-bottom: 16px; }
+      .field span { display: block; margin-bottom: 7px; color: #344a65; font-size: 13px; font-weight: 600; }
+      .field input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #d8e0e9; border-radius: 8px; outline: none; color: #142b4a; background: #fff; font: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+      .field input::placeholder { color: #a0adbb; }
+      .field input:focus { border-color: #3975b8; box-shadow: 0 0 0 3px #3975b81a; }
+      .options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 1px 0 21px; color: #68788d; font-size: 13px; }
+      .remember, .terms { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+      input[type="checkbox"] { accent-color: #123d78; }
+      a { color: #245d9d; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .submit { width: 100%; height: 48px; border: 0; border-radius: 8px; background: #123d78; color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
+      .submit:hover { background: #0d3263; }
+      .submit:active { transform: translateY(1px); }
+      .terms { margin: 0 0 18px; color: #68788d; font-size: 12px; }
+      .message { min-height: 20px; margin: 14px 0 0; color: #9a4c18; font-size: 13px; line-height: 1.45; }
+      .security-note { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid #edf0f4; color: #8592a3; font-size: 12px; text-align: center; }
+      [hidden] { display: none !important; }
+      @media (max-width: 520px) { .topbar { height: 66px; padding: 0 18px; } main { min-height: calc(100vh - 66px); padding: 26px 14px; } .auth-card { padding: 28px 22px; } h1 { font-size: 25px; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand" aria-label="NBU Finance LMS">
+        <img class="brand-logo" src="nbu-logo.png" alt="NBU" />
+        <span class="brand-name">NBU Finance LMS</span>
+      </div>
+    </header>
+    <main>
+      <section class="auth-card" aria-labelledby="page-title">
+        <p class="eyebrow">Платформа обучения</p>
+        <h1 id="page-title">Добро пожаловать</h1>
+        <p class="intro" id="intro">Войдите в аккаунт, чтобы продолжить обучение.</p>
+        <div class="tabs" role="tablist" aria-label="Авторизация">
+          <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="auth-form">Вход</button>
+          <button class="tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-form">Регистрация</button>
+        </div>
+        <form id="auth-form" novalidate>
+          <label class="field" id="name-field" hidden>
+            <span>Имя и фамилия</span>
+            <input name="name" autocomplete="name" placeholder="Например, Алишер Каримов" />
+          </label>
+          <label class="field">
+            <span>Электронная почта</span>
+            <input name="email" type="email" autocomplete="email" placeholder="name@example.com" required />
+          </label>
+          <label class="field">
+            <span>Пароль</span>
+            <input name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" minlength="8" required />
+          </label>
+          <label class="field" id="confirm-field" hidden>
+            <span>Повторите пароль</span>
+            <input name="confirm" type="password" autocomplete="new-password" placeholder="Повторите пароль" minlength="8" />
+          </label>
+          <div class="options" id="login-options">
+            <label class="remember"><input type="checkbox" name="remember" /> Запомнить меня</label>
+            <a href="#" id="forgot-link">Забыли пароль?</a>
+          </div>
+          <label class="terms" id="terms-field" hidden>
+            <input type="checkbox" name="terms" />
+            <span>Я принимаю <a href="#">условия использования</a> и <a href="#">политику конфиденциальности</a>.</span>
+          </label>
+          <button class="submit" id="submit-button" type="submit">Войти</button>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </form>
+        <section id="account-panel" hidden aria-live="polite">
+          <p class="intro" id="account-welcome"></p>
+          <button class="submit" id="logout-button" type="button">Выйти</button>
+        </section>
+        <p class="security-note">Защищённый доступ к учебным материалам NBU</p>
+      </section>
+    </main>
+    <script>
+      const form = document.querySelector('#auth-form');
+      const loginTab = document.querySelector('#login-tab');
+      const registerTab = document.querySelector('#register-tab');
+      const nameField = document.querySelector('#name-field');
+      const confirmField = document.querySelector('#confirm-field');
+      const loginOptions = document.querySelector('#login-options');
+      const termsField = document.querySelector('#terms-field');
+      const submitButton = document.querySelector('#submit-button');
+      const message = document.querySelector('#message');
+      const intro = document.querySelector('#intro');
+      const accountPanel = document.querySelector('#account-panel');
+      const accountWelcome = document.querySelector('#account-welcome');
+      const password = form.elements.password;
+      const confirm = form.elements.confirm;
+      let mode = 'login';
+
+      function showAccount(user) {
+        document.querySelector('.tabs').hidden = true;
+        form.hidden = true;
+        accountPanel.hidden = false;
+        document.querySelector('#page-title').textContent = 'Вы вошли в систему';
+        intro.hidden = true;
+        accountWelcome.textContent = `Здравствуйте, ${user.name}! Вы вошли как ${user.email}.`;
+      }
+
+      function showAuth() {
+        document.querySelector('.tabs').hidden = false;
+        form.hidden = false;
+        accountPanel.hidden = true;
+        intro.hidden = false;
+        document.querySelector('#page-title').textContent = 'Добро пожаловать';
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const registering = mode === 'register';
+        loginTab.setAttribute('aria-selected', String(!registering));
+        registerTab.setAttribute('aria-selected', String(registering));
+        nameField.hidden = !registering;
+        confirmField.hidden = !registering;
+        loginOptions.hidden = registering;
+        termsField.hidden = !registering;
+        nameField.querySelector('input').required = registering;
+        confirm.required = registering;
+        termsField.querySelector('input').required = registering;
+        password.autocomplete = registering ? 'new-password' : 'current-password';
+        submitButton.textContent = registering ? 'Создать аккаунт' : 'Войти';
+        intro.textContent = registering ? 'Создайте аккаунт, чтобы начать обучение.' : 'Войдите в аккаунт, чтобы продолжить обучение.';
+        message.textContent = '';
+        form.reset();
+      }
+
+      loginTab.addEventListener('click', () => setMode('login'));
+      registerTab.addEventListener('click', () => setMode('register'));
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        message.textContent = '';
+        if (!form.reportValidity()) return;
+        if (mode === 'register' && password.value !== confirm.value) {
+          confirm.setCustomValidity('Пароли не совпадают.');
+          confirm.reportValidity();
+          confirm.setCustomValidity('');
+          return;
+        }
+        submitButton.disabled = true;
+        submitButton.textContent = mode === 'register' ? 'Создаём аккаунт…' : 'Выполняем вход…';
+        const payload = { email: form.elements.email.value, password: password.value };
+        if (mode === 'register') {
+          payload.name = form.elements.name.value;
+          payload.acceptTerms = form.elements.terms.checked;
+        }
+        try {
+          const response = await fetch(`/api/${mode}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Не удалось выполнить запрос.');
+          showAccount(result.user);
+        } catch (error) {
+          message.textContent = error.message || 'Сервер недоступен. Запустите сайт через node server.js.';
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти';
+        }
+      });
+      document.querySelector('#forgot-link').addEventListener('click', (event) => {
+        event.preventDefault();
+        message.textContent = 'Восстановление пароля добавим отдельным этапом.';
+      });
+      document.querySelector('#logout-button').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        showAuth();
+        setMode('login');
+      });
+      fetch('/api/me').then((response) => response.ok ? response.json() : null)
+        .then((result) => { if (result?.user) showAccount(result.user); })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
+
