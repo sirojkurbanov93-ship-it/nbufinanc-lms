@@ -10,10 +10,13 @@
       :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #142b4a; background: #f3f6fa; font-synthesis: none; }
       * { box-sizing: border-box; }
       body { min-height: 100vh; margin: 0; }
-      .topbar { height: 76px; display: flex; align-items: center; padding: 0 max(24px, calc((100vw - 1160px) / 2)); background: #fff; border-bottom: 1px solid #e8edf3; }
+      .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100vw - 1160px) / 2)); background: #fff; border-bottom: 1px solid #e8edf3; }
       .brand { display: flex; align-items: center; gap: 12px; color: #123d78; font-weight: 700; letter-spacing: .02em; }
       .brand-logo { display: block; width: 34px; height: 48px; object-fit: contain; }
       .brand-name { font-size: 17px; }
+      .topbar-tools { display: flex; align-items: center; gap: 12px; color: #52657e; font-size: 13px; }
+      .topbar-tools[hidden] { display: none; }
+      .topbar-logout { border: 1px solid #dce4ed; border-radius: 8px; padding: 9px 13px; background: #fff; color: #23466f; font: inherit; font-weight: 600; cursor: pointer; }
       main { min-height: calc(100vh - 76px); display: grid; place-items: center; padding: 48px 20px; }
       .auth-card { width: min(100%, 460px); padding: 38px; background: #fff; border: 1px solid #e7ecf2; border-radius: 16px; box-shadow: 0 14px 44px rgba(24, 48, 79, .08); }
       .eyebrow { margin: 0 0 10px; color: #3b6ea8; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -38,8 +41,72 @@
       .terms { margin: 0 0 18px; color: #68788d; font-size: 12px; }
       .message { min-height: 20px; margin: 14px 0 0; color: #9a4c18; font-size: 13px; line-height: 1.45; }
       .security-note { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid #edf0f4; color: #8592a3; font-size: 12px; text-align: center; }
+      body.dashboard-mode { background: #f4f7fb; }
+      body.dashboard-mode main { display: block; width: min(100%, 1220px); margin: 0 auto; padding: 34px 24px 52px; }
+      body.dashboard-mode .auth-card { width: 100%; max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+      body.dashboard-mode > header { position: sticky; top: 0; z-index: 5; }
+      body.dashboard-mode .auth-card > .eyebrow, body.dashboard-mode .auth-card > #page-title, body.dashboard-mode .auth-card > #intro, body.dashboard-mode .auth-card > .tabs { display: none; }
+      .dashboard-hero { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 255px; padding: 36px 42px; border-radius: 20px; color: #fff; background: radial-gradient(circle at 85% 15%, #ffffff22 0 1px, transparent 2px) 0 0 / 18px 18px, linear-gradient(115deg, #10366b, #1a548f 68%, #2d6da4); box-shadow: 0 18px 42px #123d7824; }
+      .dashboard-hero-copy { max-width: 640px; }
+      .dashboard-hero .eyebrow { color: #c7d9ee; }
+      .dashboard-hero h2 { margin: 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.035em; }
+      .dashboard-hero p { margin: 12px 0 24px; color: #d5e1ef; font-size: 15px; line-height: 1.6; }
+      .hero-button { min-height: 44px; border: 0; border-radius: 9px; padding: 0 17px; color: #153d70; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      .hero-progress { display: grid; place-items: center; flex: 0 0 128px; width: 128px; height: 128px; border: 1px solid #ffffff50; border-radius: 50%; background: #ffffff12; text-align: center; }
+      .hero-progress strong { display: block; font-size: 30px; }
+      .hero-progress span { color: #d5e1ef; font-size: 12px; }
+      .dashboard-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 38px; }
+      .stat-card { display: flex; align-items: center; gap: 14px; min-height: 94px; padding: 19px 22px; border: 1px solid #e5ebf2; border-radius: 14px; background: #fff; }
+      .stat-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; color: #205990; background: #eaf2fa; font-size: 20px; }
+      .stat-card strong { display: block; color: #173659; font-size: 23px; }
+      .stat-card span:last-child { color: #74849a; font-size: 12px; }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+      .section-heading h2 { margin: 0; color: #173659; font-size: 23px; letter-spacing: -.02em; }
+      .section-heading p { margin: 6px 0 0; color: #78889b; font-size: 13px; }
+      .course-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+      .filter-button { border: 1px solid #dce5ee; border-radius: 20px; padding: 8px 14px; color: #536a84; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+      .filter-button[aria-pressed="true"] { border-color: #1e5288; color: #fff; background: #1e5288; }
+      .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+      .course-card { display: flex; flex-direction: column; min-height: 290px; overflow: hidden; border: 1px solid #e4eaf1; border-radius: 15px; background: #fff; transition: transform .18s, box-shadow .18s; }
+      .course-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #173a6112; }
+      .course-cover { display: flex; align-items: center; justify-content: space-between; min-height: 91px; padding: 18px 20px; color: #fff; background: linear-gradient(120deg, #16477d, #3979a9); }
+      .course-cover[data-tone="green"] { background: linear-gradient(120deg, #286b62, #4b9482); }
+      .course-cover[data-tone="gold"] { background: linear-gradient(120deg, #8b6333, #c29351); }
+      .course-symbol { font-size: 30px; opacity: .94; }
+      .course-category { border: 1px solid #ffffff75; border-radius: 14px; padding: 5px 9px; font-size: 11px; }
+      .course-card-body { display: flex; flex: 1; flex-direction: column; padding: 18px 20px 19px; }
+      .course-card h3 { margin: 0 0 8px; color: #183a5d; font-size: 17px; }
+      .course-card p { margin: 0 0 15px; color: #718198; font-size: 12px; line-height: 1.55; }
+      .course-meta { display: flex; gap: 13px; margin-top: auto; color: #8795a5; font-size: 11px; }
+      .course-progress { height: 5px; overflow: hidden; margin: 14px 0 12px; border-radius: 8px; background: #edf1f5; }
+      .course-progress span { display: block; height: 100%; border-radius: inherit; background: #3f83aa; }
+      .course-open { min-height: 39px; border: 1px solid #d9e4ef; border-radius: 8px; color: #205486; background: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .course-open:hover { background: #f2f7fc; }
+      .course-dialog { width: min(760px, calc(100% - 28px)); max-height: min(88vh, 850px); padding: 0; border: 0; border-radius: 18px; color: #173659; box-shadow: 0 25px 80px #0b23435c; }
+      .course-dialog::backdrop { background: #102b49a6; backdrop-filter: blur(3px); }
+      .course-dialog-inner { max-height: min(88vh, 850px); overflow: auto; padding: 28px; }
+      .dialog-top { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+      .dialog-top h2 { margin: 5px 0 8px; color: #173659; font-size: 26px; }
+      .dialog-top p { margin: 0; color: #74849a; font-size: 13px; line-height: 1.55; }
+      .dialog-close { flex: 0 0 36px; width: 36px; height: 36px; border: 1px solid #e2e8ef; border-radius: 50%; color: #45617e; background: #fff; font-size: 20px; cursor: pointer; }
+      .lesson-list { display: grid; gap: 9px; margin: 20px 0; }
+      .lesson-button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 15px; border: 1px solid #e4eaf1; border-radius: 10px; color: #244565; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+      .lesson-button:hover { border-color: #9bb6d0; background: #f8fbfe; }
+      .lesson-button small { color: #8796a8; }
+      .quiz-callout { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px; border-radius: 12px; background: #f1f6fb; }
+      .quiz-callout p { margin: 5px 0 0; color: #7b8ba0; font-size: 12px; }
+      .primary-small { min-height: 40px; border: 0; border-radius: 8px; padding: 0 14px; color: #fff; background: #174b80; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .primary-small:disabled { cursor: not-allowed; opacity: .45; }
+      .lesson-body { padding: 17px 0; color: #526b85; font-size: 14px; line-height: 1.75; }
+      .lesson-body h3 { color: #1a3f64; }
+      .quiz-question { padding: 14px 0; border-top: 1px solid #edf1f5; }
+      .quiz-question legend { padding: 0 0 8px; color: #294866; font-size: 14px; font-weight: 700; }
+      .quiz-option { display: flex; gap: 9px; margin: 8px 0; color: #566d84; font-size: 13px; }
+      .quiz-result { margin: 14px 0; border-radius: 9px; padding: 12px; color: #205f4c; background: #eaf6f0; font-size: 13px; }
+      .empty-courses { grid-column: 1 / -1; padding: 35px; border: 1px dashed #cbd7e3; border-radius: 14px; color: #718198; background: #fff; text-align: center; }
       [hidden] { display: none !important; }
-      @media (max-width: 520px) { .topbar { height: 66px; padding: 0 18px; } main { min-height: calc(100vh - 66px); padding: 26px 14px; } .auth-card { padding: 28px 22px; } h1 { font-size: 25px; } }
+      @media (max-width: 760px) { .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dashboard-hero { padding: 28px; } }
+      @media (max-width: 520px) { .topbar { height: 66px; padding: 0 18px; } main { min-height: calc(100vh - 66px); padding: 26px 14px; } .auth-card { padding: 28px 22px; } h1 { font-size: 25px; } .brand-logo { height: 40px; } .brand-name { font-size: 15px; } .topbar-tools > span { display: none; } body.dashboard-mode main { padding: 22px 14px 38px; } .dashboard-hero { align-items: flex-start; padding: 23px; } .hero-progress { flex-basis: 76px; width: 76px; height: 76px; } .hero-progress strong { font-size: 21px; } .hero-progress span { font-size: 9px; } .dashboard-stats { grid-template-columns: 1fr; gap: 9px; margin: 15px 0 30px; } .stat-card { min-height: 76px; padding: 14px 16px; } .course-grid { grid-template-columns: 1fr; } .section-heading { align-items: flex-start; flex-direction: column; } .course-dialog-inner { padding: 20px; } .quiz-callout { align-items: flex-start; flex-direction: column; } }
     </style>
   </head>
   <body>
@@ -47,6 +114,10 @@
       <div class="brand" aria-label="NBU Finance LMS">
         <img class="brand-logo" src="nbu-logo.png" alt="NBU" />
         <span class="brand-name">NBU Finance LMS</span>
+      </div>
+      <div class="topbar-tools" id="topbar-tools" hidden>
+        <span id="topbar-name"></span>
+        <button class="topbar-logout" id="logout-button" type="button">Выйти</button>
       </div>
     </header>
     <main>
@@ -87,12 +158,42 @@
           <p class="message" id="message" role="status" aria-live="polite"></p>
         </form>
         <section id="account-panel" hidden aria-live="polite">
-          <p class="intro" id="account-welcome"></p>
-          <button class="submit" id="logout-button" type="button">Выйти</button>
+          <div class="dashboard-hero">
+            <div class="dashboard-hero-copy">
+              <p class="eyebrow">КАБИНЕТ УЧЕНИКА</p>
+              <h2>Здравствуйте, <span id="welcome-name">ученик</span>!</h2>
+              <p>Развивайте финансовые навыки в удобном темпе. Выберите курс или продолжите обучение с того места, где остановились.</p>
+              <button class="hero-button" id="continue-course" type="button">Продолжить обучение</button>
+            </div>
+            <div class="hero-progress" aria-label="Общий прогресс обучения">
+              <div><strong id="overall-progress">0%</strong><span>общий прогресс</span></div>
+            </div>
+          </div>
+          <section class="dashboard-stats" aria-label="Моя статистика">
+            <div class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><div><strong id="stat-courses">0</strong><span>курсов начато</span></div></div>
+            <div class="stat-card"><span class="stat-icon" aria-hidden="true">✓</span><div><strong id="stat-completed">0</strong><span>курсов завершено</span></div></div>
+            <div class="stat-card"><span class="stat-icon" aria-hidden="true">◷</span><div><strong id="stat-lessons">0</strong><span>уроков пройдено</span></div></div>
+          </section>
+          <section aria-labelledby="catalog-title">
+            <div class="section-heading">
+              <div><h2 id="catalog-title">Каталог курсов</h2><p>Короткие уроки и итоговый тест в конце каждого курса</p></div>
+            </div>
+            <div class="course-filters" role="group" aria-label="Фильтр курсов">
+              <button class="filter-button" type="button" data-filter="all" aria-pressed="true">Все курсы</button>
+              <button class="filter-button" type="button" data-filter="finance" aria-pressed="false">Финансы</button>
+              <button class="filter-button" type="button" data-filter="safety" aria-pressed="false">Безопасность</button>
+            </div>
+            <div class="course-grid" id="course-grid"></div>
+          </section>
         </section>
         <p class="security-note">Демо-режим: аккаунт сохраняется только в этом браузере</p>
       </section>
     </main>
+    <dialog class="course-dialog" id="course-dialog" aria-labelledby="dialog-title">
+      <div class="course-dialog-inner">
+        <div id="course-dialog-content"></div>
+      </div>
+    </dialog>
     <script>
       const form = document.querySelector('#auth-form');
       const loginTab = document.querySelector('#login-tab');
@@ -105,11 +206,65 @@
       const message = document.querySelector('#message');
       const intro = document.querySelector('#intro');
       const accountPanel = document.querySelector('#account-panel');
-      const accountWelcome = document.querySelector('#account-welcome');
+      const topbarTools = document.querySelector('#topbar-tools');
+      const courseGrid = document.querySelector('#course-grid');
+      const courseDialog = document.querySelector('#course-dialog');
+      const courseDialogContent = document.querySelector('#course-dialog-content');
       const password = form.elements.password;
       const confirm = form.elements.confirm;
       const USERS_KEY = 'nbu_finance_lms_users';
       const SESSION_KEY = 'nbu_finance_lms_session';
+      const PROGRESS_KEY = 'nbu_finance_lms_progress:';
+      const COURSES = [
+        {
+          id: 'budget', category: 'finance', categoryName: 'Финансы', tone: 'blue', symbol: '↗', duration: '25 минут', level: 'Начальный',
+          title: 'Личный бюджет и финансовые цели',
+          description: 'Научитесь планировать расходы, ставить цели и контролировать личный бюджет.',
+          lessons: [
+            { title: 'Зачем нужен личный бюджет', text: 'Бюджет показывает, откуда приходят деньги и на что они уходят. Записывайте доходы и расходы, чтобы принимать решения на основе реальных цифр. Начните с простого списка за месяц и регулярно обновляйте его.' },
+            { title: 'Планируем доходы и расходы', text: 'Разделите расходы на обязательные и переменные. Сначала запланируйте жильё, питание, транспорт и платежи, затем определите сумму на остальные покупки. Сравнивайте план с фактом и корректируйте его без самообвинений.' },
+            { title: 'Ставим финансовые цели', text: 'Сформулируйте цель конкретно: что нужно купить или накопить и к какой дате. Разделите нужную сумму на число месяцев. Регулярный небольшой взнос помогает двигаться к цели и оценивать прогресс.' }
+          ],
+          quiz: [
+            { q: 'Для чего нужен личный бюджет?', options: ['Чтобы видеть доходы и расходы и планировать деньги', 'Чтобы тратить весь доход в день получения', 'Чтобы не учитывать небольшие покупки'], answer: 0 },
+            { q: 'Как удобнее спланировать цель накоплений?', options: ['Откладывать случайную сумму в конце месяца', 'Разделить цель на регулярные взносы по месяцам', 'Не определять срок и сумму'], answer: 1 },
+            { q: 'Что стоит сделать, если фактические расходы отличаются от плана?', options: ['Перестать вести бюджет', 'Скрыть покупки из записей', 'Сравнить план с фактом и скорректировать план'], answer: 2 }
+          ]
+        },
+        {
+          id: 'card-safety', category: 'safety', categoryName: 'Безопасность', tone: 'green', symbol: '◇', duration: '20 минут', level: 'Начальный',
+          title: 'Безопасность банковских карт',
+          description: 'Разберитесь, как распознавать мошенничество и защищать данные карты.',
+          lessons: [
+            { title: 'Какие данные карты нельзя сообщать', text: 'Никому не передавайте PIN-код, CVV/CVC и одноразовые коды из SMS или приложения. Сотрудник банка не попросит назвать эти данные по телефону или в переписке. Если сомневаетесь, завершите разговор и позвоните в банк по официальному номеру.' },
+            { title: 'Как распознать мошенническое сообщение', text: 'Осторожно относитесь к срочным сообщениям о блокировке карты, выигрышах и подозрительных ссылках. Проверьте адрес сайта и отправителя. Не переходите по ссылке из неожиданного сообщения — откройте официальное приложение самостоятельно.' },
+            { title: 'Что делать при подозрительной операции', text: 'Заморозьте карту через официальное приложение или позвоните в банк. Сообщите о несанкционированной операции и следуйте инструкции банка. Сохраните уведомления и переписку, не продолжайте общение с неизвестным отправителем.' }
+          ],
+          quiz: [
+            { q: 'Как правильно поступить, если просят назвать код из SMS?', options: ['Назвать код для проверки личности', 'Не сообщать код и связаться с банком по официальному каналу', 'Переслать сообщение знакомому'], answer: 1 },
+            { q: 'Что делать с неожиданной ссылкой о блокировке карты?', options: ['Открыть и ввести данные карты', 'Переслать ссылку другим', 'Не переходить и проверить информацию в официальном приложении'], answer: 2 },
+            { q: 'Что сделать при подозрительной операции?', options: ['Сразу заблокировать или заморозить карту и обратиться в банк', 'Подождать несколько недель', 'Ответить отправителю сообщения'], answer: 0 }
+          ]
+        },
+        {
+          id: 'savings', category: 'finance', categoryName: 'Финансы', tone: 'gold', symbol: '◎', duration: '25 минут', level: 'Начальный',
+          title: 'Сбережения и финансовая подушка',
+          description: 'Узнайте, как планировать накопления и подготовиться к непредвиденным расходам.',
+          lessons: [
+            { title: 'Зачем нужны сбережения', text: 'Накопления помогают подготовиться к крупным плановым покупкам и неожиданным событиям. Отдельно определите цели и срок, чтобы понимать, какую сумму откладывать регулярно.' },
+            { title: 'Создаём финансовую подушку', text: 'Финансовая подушка предназначена для непредвиденных расходов, например временной потери дохода или срочного ремонта. Начните с посильных регулярных взносов и храните эту сумму отдельно от денег на повседневные покупки.' },
+            { title: 'Сравниваем варианты накоплений', text: 'Перед выбором изучите условия, комиссии, доступность средств и риски. Не принимайте решение только из-за обещания высокой доходности. Убедитесь, что условия понятны и соответствуют сроку вашей цели.' }
+          ],
+          quiz: [
+            { q: 'Для чего предназначена финансовая подушка?', options: ['Для повседневных необязательных покупок', 'Для непредвиденных расходов', 'Для передачи кодов из SMS'], answer: 1 },
+            { q: 'Как проще поддерживать накопления?', options: ['Откладывать регулярно посильную сумму', 'Ждать, что в конце месяца останутся деньги', 'Не учитывать цель и срок'], answer: 0 },
+            { q: 'Что следует изучить перед выбором способа накопления?', options: ['Только рекламное обещание доходности', 'Только цвет банковской карты', 'Условия, комиссии, доступность и риски'], answer: 2 }
+          ]
+        }
+      ];
+      let currentUser = null;
+      let activeFilter = 'all';
+      let activeCourse = null;
       let mode = 'login';
 
       function getUsers() {
@@ -137,16 +292,101 @@
         (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, email);
       }
 
+      function readProgress() {
+        if (!currentUser) return {};
+        try { return JSON.parse(localStorage.getItem(PROGRESS_KEY + currentUser.email) || '{}') || {}; }
+        catch { return {}; }
+      }
+
+      function writeProgress(progress) {
+        if (currentUser) localStorage.setItem(PROGRESS_KEY + currentUser.email, JSON.stringify(progress));
+      }
+
+      function renderDashboard() {
+        if (!currentUser) return;
+        document.querySelector('#welcome-name').textContent = currentUser.name.split(' ')[0];
+        document.querySelector('#topbar-name').textContent = currentUser.name;
+        const progress = readProgress();
+        const started = COURSES.filter((course) => (progress[course.id]?.lessons || []).some(Boolean) || progress[course.id]?.completed);
+        const completed = COURSES.filter((course) => progress[course.id]?.completed);
+        const lessonsDone = COURSES.reduce((total, course) => total + (progress[course.id]?.lessons || []).filter(Boolean).length, 0);
+        const allLessons = COURSES.reduce((total, course) => total + course.lessons.length, 0);
+        const percent = allLessons ? Math.round((lessonsDone / allLessons) * 100) : 0;
+        document.querySelector('#stat-courses').textContent = started.length;
+        document.querySelector('#stat-completed').textContent = completed.length;
+        document.querySelector('#stat-lessons').textContent = lessonsDone;
+        document.querySelector('#overall-progress').textContent = `${percent}%`;
+        const filtered = COURSES.filter((course) => activeFilter === 'all' || course.category === activeFilter);
+        courseGrid.innerHTML = filtered.map((course) => {
+          const courseProgress = progress[course.id] || {};
+          const done = (courseProgress.lessons || []).filter(Boolean).length;
+          const percentDone = courseProgress.completed ? 100 : Math.round((done / course.lessons.length) * 100);
+          const action = courseProgress.completed ? 'Повторить курс' : done ? 'Продолжить' : 'Начать курс';
+          return `<article class="course-card">
+            <div class="course-cover" data-tone="${course.tone}"><span class="course-symbol" aria-hidden="true">${course.symbol}</span><span class="course-category">${course.categoryName}</span></div>
+            <div class="course-card-body"><h3>${course.title}</h3><p>${course.description}</p>
+              <div class="course-meta"><span>${course.duration}</span><span>${course.level}</span></div>
+              <div class="course-progress" role="progressbar" aria-label="Прогресс курса" aria-valuenow="${percentDone}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percentDone}%"></span></div>
+              <button class="course-open" type="button" data-course-id="${course.id}">${action}</button>
+            </div></article>`;
+        }).join('') || '<div class="empty-courses">В этой категории пока нет курсов.</div>';
+      }
+
+      function renderCourseView(course, view = 'overview', detail = null) {
+        activeCourse = course;
+        const progress = readProgress();
+        const state = progress[course.id] || { lessons: [] };
+        const completedLessons = course.lessons.filter((_, index) => state.lessons?.[index]).length;
+        const allLessonsDone = completedLessons === course.lessons.length;
+        const header = `<div class="dialog-top"><div><p class="eyebrow">${course.categoryName} · ${course.duration}</p><h2 id="dialog-title">${course.title}</h2><p>${course.description}</p></div><button class="dialog-close" type="button" data-action="close" aria-label="Закрыть">×</button></div>`;
+        if (view === 'lesson') {
+          const lesson = course.lessons[detail];
+          courseDialogContent.innerHTML = `${header}<button class="filter-button" type="button" data-action="overview">← К курсу</button><div class="lesson-body"><p class="eyebrow">УРОК ${detail + 1} ИЗ ${course.lessons.length}</p><h3>${lesson.title}</h3><p>${lesson.text}</p></div><button class="primary-small" type="button" data-action="complete-lesson" data-lesson-index="${detail}">${state.lessons?.[detail] ? 'Урок пройден ✓' : 'Отметить урок пройденным'}</button>`;
+        } else if (view === 'quiz') {
+          courseDialogContent.innerHTML = `${header}<button class="filter-button" type="button" data-action="overview">← К курсу</button><form id="course-quiz"><p class="eyebrow">ИТОГОВЫЙ ТЕСТ</p><p class="intro">Для зачёта нужно правильно ответить минимум на 2 вопроса из 3.</p>${course.quiz.map((item, questionIndex) => `<fieldset class="quiz-question"><legend>${questionIndex + 1}. ${item.q}</legend>${item.options.map((option, optionIndex) => `<label class="quiz-option"><input type="radio" name="question-${questionIndex}" value="${optionIndex}" required /> <span>${option}</span></label>`).join('')}</fieldset>`).join('')}<p class="message" id="quiz-message" role="status"></p><button class="primary-small" type="submit">Проверить ответы</button></form>`;
+          document.querySelector('#course-quiz').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const answers = course.quiz.map((_, index) => courseDialogContent.querySelector(`input[name="question-${index}"]:checked`));
+            if (answers.some((answer) => !answer)) { document.querySelector('#quiz-message').textContent = 'Ответь на каждый вопрос перед проверкой.'; return; }
+            const score = answers.reduce((total, answer, index) => total + (Number(answer.value) === course.quiz[index].answer ? 1 : 0), 0);
+            const next = readProgress();
+            next[course.id] = { ...(next[course.id] || {}), lessons: next[course.id]?.lessons || [], quizScore: score, completed: score >= Math.ceil(course.quiz.length * .66) };
+            writeProgress(next);
+            renderCourseView(course, 'result', score);
+            renderDashboard();
+          });
+        } else if (view === 'result') {
+          const passed = state.completed;
+          courseDialogContent.innerHTML = `${header}<div class="quiz-result">${passed ? 'Отлично! Курс завершён.' : 'Пока не зачёт. Повтори материал и попробуй ещё раз.'}<br>Результат: <strong>${detail} из ${course.quiz.length}</strong></div><button class="primary-small" type="button" data-action="retry-quiz">${passed ? 'Пройти тест ещё раз' : 'Повторить тест'}</button> <button class="filter-button" type="button" data-action="overview">К урокам курса</button>`;
+        } else {
+          courseDialogContent.innerHTML = `${header}<p class="course-meta">Пройдено уроков: ${completedLessons} из ${course.lessons.length}${state.completed ? ` · тест: ${state.quizScore} из ${course.quiz.length}` : ''}</p><div class="lesson-list">${course.lessons.map((lesson, index) => `<button class="lesson-button" type="button" data-action="lesson" data-lesson-index="${index}"><span><strong>${index + 1}. ${lesson.title}</strong><br><small>${state.lessons?.[index] ? 'Урок пройден' : 'Открыть урок'}</small></span><span aria-hidden="true">${state.lessons?.[index] ? '✓' : '›'}</span></button>`).join('')}</div><div class="quiz-callout"><div><strong>Итоговый тест</strong><p>${allLessonsDone ? 'Ответь на вопросы и заверши курс.' : 'Сначала пройди все уроки курса.'}</p></div><button class="primary-small" type="button" data-action="quiz" ${allLessonsDone ? '' : 'disabled'}>${state.completed ? 'Пройти тест ещё раз' : 'Перейти к тесту'}</button></div>`;
+        }
+      }
+
+      function openCourse(courseId) {
+        const course = COURSES.find((item) => item.id === courseId);
+        if (!course) return;
+        renderCourseView(course);
+        courseDialog.showModal();
+      }
+
       function showAccount(user) {
+        currentUser = user;
+        document.body.classList.add('dashboard-mode');
+        topbarTools.hidden = false;
         document.querySelector('.tabs').hidden = true;
         form.hidden = true;
         accountPanel.hidden = false;
-        document.querySelector('#page-title').textContent = 'Вы вошли в систему';
+        document.querySelector('#page-title').textContent = 'Личный кабинет';
         intro.hidden = true;
-        accountWelcome.textContent = `Здравствуйте, ${user.name}! Вы вошли как ${user.email}.`;
+        renderDashboard();
       }
 
       function showAuth() {
+        currentUser = null;
+        document.body.classList.remove('dashboard-mode');
+        topbarTools.hidden = true;
+        if (courseDialog.open) courseDialog.close();
         document.querySelector('.tabs').hidden = false;
         form.hidden = false;
         accountPanel.hidden = true;
@@ -175,6 +415,41 @@
 
       loginTab.addEventListener('click', () => setMode('login'));
       registerTab.addEventListener('click', () => setMode('register'));
+      document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        renderDashboard();
+      }));
+      courseGrid.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-course-id]');
+        if (button) openCourse(button.dataset.courseId);
+      });
+      document.querySelector('#continue-course').addEventListener('click', () => {
+        const progress = readProgress();
+        const nextCourse = COURSES.find((course) => !progress[course.id]?.completed) || COURSES[0];
+        openCourse(nextCourse.id);
+      });
+      courseDialogContent.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'close') { courseDialog.close(); return; }
+        if (!activeCourse) return;
+        if (action === 'overview') { renderCourseView(activeCourse); return; }
+        if (action === 'lesson') { renderCourseView(activeCourse, 'lesson', Number(button.dataset.lessonIndex)); return; }
+        if (action === 'complete-lesson') {
+          const progress = readProgress();
+          const state = progress[activeCourse.id] || { lessons: [] };
+          state.lessons = activeCourse.lessons.map((_, index) => Boolean(state.lessons?.[index] || index === Number(button.dataset.lessonIndex)));
+          progress[activeCourse.id] = state;
+          writeProgress(progress);
+          renderCourseView(activeCourse);
+          renderDashboard();
+          return;
+        }
+        if (action === 'quiz') { renderCourseView(activeCourse, 'quiz'); return; }
+        if (action === 'retry-quiz') { renderCourseView(activeCourse, 'quiz'); }
+      });
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         message.textContent = '';
