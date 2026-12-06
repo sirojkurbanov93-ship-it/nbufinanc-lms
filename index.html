@@ -90,7 +90,7 @@
           <p class="intro" id="account-welcome"></p>
           <button class="submit" id="logout-button" type="button">Выйти</button>
         </section>
-        <p class="security-note">Защищённый доступ к учебным материалам NBU</p>
+        <p class="security-note">Демо-режим: аккаунт сохраняется только в этом браузере</p>
       </section>
     </main>
     <script>
@@ -108,7 +108,34 @@
       const accountWelcome = document.querySelector('#account-welcome');
       const password = form.elements.password;
       const confirm = form.elements.confirm;
+      const USERS_KEY = 'nbu_finance_lms_users';
+      const SESSION_KEY = 'nbu_finance_lms_session';
       let mode = 'login';
+
+      function getUsers() {
+        try {
+          const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+          return Array.isArray(users) ? users : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function bytesToBase64(bytes) {
+        return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      }
+
+      async function passwordHash(value, salt) {
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(value), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, key, 256);
+        return bytesToBase64(bits);
+      }
+
+      function saveSession(email, remember = false) {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, email);
+      }
 
       function showAccount(user) {
         document.querySelector('.tabs').hidden = true;
@@ -160,22 +187,32 @@
         }
         submitButton.disabled = true;
         submitButton.textContent = mode === 'register' ? 'Создаём аккаунт…' : 'Выполняем вход…';
-        const payload = { email: form.elements.email.value, password: password.value };
-        if (mode === 'register') {
-          payload.name = form.elements.name.value;
-          payload.acceptTerms = form.elements.terms.checked;
-        }
         try {
-          const response = await fetch(`/api/${mode}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || 'Не удалось выполнить запрос.');
-          showAccount(result.user);
+          const email = form.elements.email.value.trim().toLowerCase();
+          const users = getUsers();
+          if (mode === 'register') {
+            if (users.some((user) => user.email === email)) throw new Error('Аккаунт с такой почтой уже зарегистрирован.');
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const user = {
+              name: form.elements.name.value.trim(),
+              email,
+              salt: bytesToBase64(salt),
+              passwordHash: await passwordHash(password.value, salt),
+              createdAt: new Date().toISOString()
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify([...users, user]));
+            saveSession(email);
+            showAccount(user);
+          } else {
+            const user = users.find((candidate) => candidate.email === email);
+            if (!user) throw new Error('Аккаунт с такой почтой не найден. Сначала зарегистрируйтесь.');
+            const salt = Uint8Array.from(atob(user.salt), (character) => character.charCodeAt(0));
+            if (await passwordHash(password.value, salt) !== user.passwordHash) throw new Error('Неверная почта или пароль.');
+            saveSession(email, form.elements.remember.checked);
+            showAccount(user);
+          }
         } catch (error) {
-          message.textContent = error.message || 'Сервер недоступен. Запустите сайт через node server.js.';
+          message.textContent = error.message || 'Не удалось сохранить аккаунт в этом браузере.';
         } finally {
           submitButton.disabled = false;
           submitButton.textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти';
@@ -185,14 +222,15 @@
         event.preventDefault();
         message.textContent = 'Восстановление пароля добавим отдельным этапом.';
       });
-      document.querySelector('#logout-button').addEventListener('click', async () => {
-        await fetch('/api/logout', { method: 'POST' });
+      document.querySelector('#logout-button').addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
         showAuth();
         setMode('login');
       });
-      fetch('/api/me').then((response) => response.ok ? response.json() : null)
-        .then((result) => { if (result?.user) showAccount(result.user); })
-        .catch(() => {});
+      const savedEmail = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      const savedUser = savedEmail && getUsers().find((user) => user.email === savedEmail);
+      if (savedUser) showAccount(savedUser);
     </script>
   </body>
 </html>
