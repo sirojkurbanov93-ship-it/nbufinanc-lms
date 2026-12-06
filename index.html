@@ -220,7 +220,27 @@
       });
       document.querySelector('#forgot-link').addEventListener('click', (event) => {
         event.preventDefault();
-        message.textContent = 'Восстановление пароля добавим отдельным этапом.';
+        const email = form.elements.email.value.trim().toLowerCase();
+        if (!email) {
+          message.textContent = 'Сначала введите почту аккаунта в поле выше.';
+          form.elements.email.focus();
+          return;
+        }
+        const users = getUsers();
+        const userIndex = users.findIndex((user) => user.email === email);
+        if (userIndex < 0) {
+          message.textContent = 'Аккаунт с такой почтой в этом браузере не найден.';
+          return;
+        }
+        const confirmed = window.confirm('Это демо-аккаунт, поэтому подтвердить личность по почте нельзя. Удалить сохранённый аккаунт в этом браузере? После этого зарегистрируйтесь заново.');
+        if (!confirmed) return;
+        users.splice(userIndex, 1);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        if (localStorage.getItem(SESSION_KEY) === email) localStorage.removeItem(SESSION_KEY);
+        if (sessionStorage.getItem(SESSION_KEY) === email) sessionStorage.removeItem(SESSION_KEY);
+        setMode('register');
+        form.elements.email.value = email;
+        message.textContent = 'Старый локальный аккаунт удалён. Зарегистрируйтесь заново с новым паролем.';
       });
       document.querySelector('#logout-button').addEventListener('click', () => {
         localStorage.removeItem(SESSION_KEY);
